@@ -1,125 +1,1109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Soleil — Booking Confirmation · Bienvenue, Lucia</title>
+  <meta name="description" content="Boutique hotel booking confirmation dashboard for Maison Soleil in Cassis, France." />
 
-  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <!-- Google Fonts: Newsreader / Playfair Display for editorial serif, Inter for UI, JetBrains Mono for receipt metadata -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
 
-  <title>Frontend Mentor | Hotel booking confirmation page</title>
+  <!-- Tailwind CSS for structural layout & responsive utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#FBF8F3',
+              200: '#F6F1E9',
+              300: '#ECE4D8',
+            },
+            terracotta: {
+              400: '#C85E33',
+              500: '#B84D24',
+              600: '#9B3B17',
+            },
+            ink: {
+              900: '#231D1A',
+              700: '#4E443E',
+              500: '#7C7068',
+              400: '#9D9188',
+            }
+          }
+        }
+      }
+    };
+  </script>
 
-  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
   <style>
-    .attribution { font-size: 0.6875rem; text-align: center; }
-    .attribution a { color: hsl(228, 45%, 44%); }
+    /* ==========================================================================
+       CSS Custom Properties & Design Tokens
+       ========================================================================== */
+    :root {
+      --bg-canvas: #EEF1F5;
+      --bg-shell: #FBF8F3;
+      --bg-sidebar: #F6F1E9;
+      --bg-card: #FFFFFF;
+      --border-subtle: rgba(35, 29, 26, 0.08);
+      --border-soft: rgba(35, 29, 26, 0.05);
+
+      --text-primary: #231D1A;
+      --text-secondary: #5C514B;
+      --text-muted: #8E827A;
+
+      --accent-terracotta: #B84D24;
+      --accent-terracotta-deep: #983916;
+      --accent-blue: #4664B4;
+      --accent-plum: #A93E6A;
+      --accent-sun: #F4C44E;
+
+      --shadow-shell: 0 28px 70px -15px rgba(34, 26, 20, 0.14), 0 8px 24px -8px rgba(34, 26, 20, 0.06);
+      --shadow-receipt: -8px 20px 38px -8px rgba(35, 26, 18, 0.12), 0 4px 12px rgba(35, 26, 18, 0.04);
+      --shadow-welcome: 12px 24px 44px -8px rgba(135, 48, 16, 0.28), 0 6px 16px rgba(35, 26, 18, 0.08);
+      --shadow-info-card: 0 4px 16px -4px rgba(35, 29, 26, 0.04);
+
+      --transition-fan: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
+      background-color: #EDF0F4;
+      /* Subtle architectural geometric backdrop matching presentation frame */
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(217, 224, 232, 0.55) 0%, transparent 28%),
+        radial-gradient(circle at 88% 85%, rgba(217, 224, 232, 0.65) 0%, transparent 32%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Main App Frame */
+    .app-shell {
+      background-color: var(--bg-shell);
+      box-shadow: var(--shadow-shell);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* Sidebar Styling */
+    .sidebar-panel {
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .nav-item {
+      transition: all 0.2s ease;
+      color: #554B45;
+    }
+
+    .nav-item:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.55);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: #FFFFFF;
+      color: var(--text-primary);
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(35, 29, 26, 0.05), 0 0 0 1px rgba(35, 29, 26, 0.04);
+    }
+
+    /* Weather Card with Warm Cassis Sun Orb */
+    .weather-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #F6DC88 0%, #F2CB6B 55%, #EBB94E 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 12px rgba(215, 162, 48, 0.16);
+    }
+
+    .weather-sun-orb {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FFE07D 0%, #F2B538 72%, #E29F22 100%);
+      box-shadow: -2px 4px 12px rgba(196, 132, 16, 0.25);
+    }
+
+    /* ==========================================================================
+       Interactive Center Card Fan Stage
+       ========================================================================== */
+    .fan-stage {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .receipt-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #FCFBF9 100%);
+      border: 1px solid rgba(35, 29, 26, 0.06);
+      box-shadow: var(--shadow-receipt);
+      transform: translateX(12px) translateY(4px) rotate(-3.2deg);
+      transform-origin: bottom right;
+      transition: transform 0.55s var(--transition-fan), box-shadow 0.55s var(--transition-fan);
+      z-index: 10;
+    }
+
+    .welcome-card {
+      background: linear-gradient(145deg, #C6582D 0%, #B2461E 52%, #973715 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--shadow-welcome);
+      transform: translateX(-12px) translateY(8px) rotate(3.6deg);
+      transform-origin: bottom left;
+      transition: transform 0.55s var(--transition-fan), box-shadow 0.55s var(--transition-fan);
+      z-index: 20;
+    }
+
+    /* Fan Out on Hover, Focus-Within, or .is-fanned toggle (for mobile tap) */
+    @media (min-width: 768px) {
+      .fan-stage:hover .receipt-card,
+      .fan-stage:focus-within .receipt-card,
+      .fan-stage.is-fanned .receipt-card {
+        transform: translateX(-28px) translateY(-6px) rotate(-7.5deg);
+        box-shadow: -16px 28px 48px -10px rgba(35, 26, 18, 0.16);
+      }
+
+      .fan-stage:hover .welcome-card,
+      .fan-stage:focus-within .welcome-card,
+      .fan-stage.is-fanned .welcome-card {
+        transform: translateX(28px) translateY(-2px) rotate(7.8deg);
+        box-shadow: 20px 32px 54px -10px rgba(135, 48, 16, 0.34);
+      }
+    }
+
+    @media (max-width: 767px) {
+      .receipt-card {
+        transform: rotate(-1.5deg);
+      }
+      .welcome-card {
+        transform: rotate(1.5deg);
+      }
+      .fan-stage.is-fanned .receipt-card {
+        transform: translateY(-6px) rotate(-3deg);
+      }
+      .fan-stage.is-fanned .welcome-card {
+        transform: translateY(4px) rotate(3deg);
+      }
+    }
+
+    /* Subtle perforated/serrated top & bottom feel on receipt */
+    .receipt-divider {
+      border-top: 1px solid rgba(35, 29, 26, 0.08);
+    }
+
+    /* Bottom Info Cards */
+    .info-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-info-card);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -8px rgba(35, 29, 26, 0.08);
+      border-color: rgba(35, 29, 26, 0.14);
+    }
+
+    /* Print Stylesheet so "Print receipt" produces a clean booking document */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .sidebar-panel,
+      .header-actions,
+      .fan-hint,
+      .mobile-header,
+      #toast-container {
+        display: none !important;
+      }
+      .app-shell {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .receipt-card,
+      .welcome-card {
+        transform: none !important;
+        box-shadow: none !important;
+        border: 1px solid #DDD !important;
+      }
+    }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex items-center justify-center p-2 sm:p-5 lg:p-8">
 
-  <!-- Sidebar starts -->
+  <!-- Main Dashboard Container -->
+  <div class="app-shell w-full max-w-[1260px] rounded-[20px] sm:rounded-[24px] overflow-hidden flex flex-col lg:flex-row min-h-[790px]">
 
-  Maison Soleil
+    <!-- Mobile Top Header (visible below lg) -->
+    <header class="mobile-header lg:hidden flex items-center justify-between px-5 py-4 bg-[#F6F1E9] border-b border-[rgba(35,29,26,0.08)]">
+      <div class="flex items-center gap-2.5">
+        <!-- Sun Emblem SVG -->
+        <svg class="w-6 h-6 text-[#C45529]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="14" cy="14" r="4.5" fill="#F2B84B" stroke="#B84D24" stroke-width="1.3"/>
+          <g stroke="#B84D24" stroke-width="1.3" stroke-linecap="round">
+            <line x1="14" y1="3.5" x2="14" y2="6.2"/>
+            <line x1="14" y1="21.8" x2="14" y2="24.5"/>
+            <line x1="3.5" y1="14" x2="6.2" y2="14"/>
+            <line x1="21.8" y1="14" x2="24.5" y2="14"/>
+            <line x1="6.6" y1="6.6" x2="8.5" y2="8.5"/>
+            <line x1="19.5" y1="19.5" x2="21.4" y2="21.4"/>
+            <line x1="21.4" y1="6.6" x2="19.5" y2="8.5"/>
+            <line x1="8.5" y1="19.5" x2="6.6" y2="21.4"/>
+          </g>
+        </svg>
+        <div class="leading-tight font-serif text-[17px]">
+          <span class="italic text-[#B84D24]">Maison</span>
+          <span class="text-[#231D1A] font-medium ml-0.5">Soleil</span>
+        </div>
+      </div>
 
-  <!-- Guest navigation -->
-  Your stay
-  1
-  The house
-  Around town
-  Breakfast
-  Messages
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        class="p-2 rounded-lg bg-white/80 border border-[rgba(35,29,26,0.08)] text-[#231D1A] hover:bg-white transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </header>
 
-  <!-- Local weather -->
-  Today in Cassis
-  27°
-  Sunny · light breeze
+    <!-- ======================================================================
+         LEFT SIDEBAR NAVIGATION
+         ====================================================================== -->
+    <aside
+      id="sidebar"
+      aria-label="Primary hotel guide navigation"
+      class="sidebar-panel hidden lg:flex flex-col justify-between w-full lg:w-[238px] shrink-0 px-4 py-6 select-none"
+    >
+      <div>
+        <!-- Brand Logo (Desktop) -->
+        <a href="#your-stay" data-nav="your-stay" class="hidden lg:flex items-center gap-3 px-2 mb-7 group focus:outline-none">
+          <svg class="w-7 h-7 transition-transform duration-500 group-hover:rotate-45" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="4.6" fill="#F2B84B" stroke="#B84D24" stroke-width="1.25"/>
+            <g stroke="#B84D24" stroke-width="1.25" stroke-linecap="round">
+              <line x1="14" y1="3" x2="14" y2="6"/>
+              <line x1="14" y1="22" x2="14" y2="25"/>
+              <line x1="3" y1="14" x2="6" y2="14"/>
+              <line x1="22" y1="14" x2="25" y2="14"/>
+              <line x1="6.2" y1="6.2" x2="8.3" y2="8.3"/>
+              <line x1="19.7" y1="19.7" x2="21.8" y2="21.8"/>
+              <line x1="21.8" y1="6.2" x2="19.7" y2="8.3"/>
+              <line x1="8.3" y1="19.7" x2="6.2" y2="21.8"/>
+            </g>
+          </svg>
+          <div class="font-serif text-[18px] leading-[1.08] tracking-[-0.01em]">
+            <div class="italic text-[#B84D24]">Maison</div>
+            <div class="text-[#231D1A] font-medium">Soleil</div>
+          </div>
+        </a>
 
-  Est. 1987
-  Maison Soleil · 12 Rue des Oliviers · Cassis
-  © 2026 Maison Soleil
+        <!-- Navigation Menu -->
+        <nav class="space-y-1">
+          <button
+            type="button"
+            data-nav="your-stay"
+            class="nav-item active w-full flex items-center justify-between px-3.5 py-2.5 rounded-[10px] text-[13.5px] text-left cursor-pointer"
+          >
+            <span class="flex items-center gap-3">
+              <!-- Bed Icon -->
+              <svg class="w-[16px] h-[16px] text-[#4A403A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7v11"/>
+                <path d="M21 18v-6a2 2 0 0 0-2-2H3"/>
+                <path d="M3 14h18"/>
+                <path d="M7 10V8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/>
+              </svg>
+              <span>Your stay</span>
+            </span>
+            <span class="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-[#B84D24] text-white text-[10.5px] font-semibold leading-none">
+              1
+            </span>
+          </button>
 
-  <!-- Sidebar ends -->
+          <button
+            type="button"
+            data-nav="the-house"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-[13.5px] text-left cursor-pointer"
+          >
+            <!-- House Icon -->
+            <svg class="w-[16px] h-[16px] text-[#6E635C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"/>
+              <path d="M5 9.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+              <path d="M9.5 20v-6h5v6"/>
+            </svg>
+            <span>The house</span>
+          </button>
 
-  <!-- Main content starts -->
+          <button
+            type="button"
+            data-nav="around-town"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-[13.5px] text-left cursor-pointer"
+          >
+            <!-- Pin Icon -->
+            <svg class="w-[16px] h-[16px] text-[#6E635C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+              <circle cx="12" cy="11" r="2.2"/>
+            </svg>
+            <span>Around town</span>
+          </button>
 
-  Booking · Confirmed
-  Bienvenue, Lucia.
+          <button
+            type="button"
+            data-nav="breakfast"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-[13.5px] text-left cursor-pointer"
+          >
+            <!-- Cloche / Breakfast Icon -->
+            <svg class="w-[16px] h-[16px] text-[#6E635C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 17h16"/>
+              <path d="M6 17a6 6 0 0 1 12 0"/>
+              <path d="M12 9v2"/>
+              <path d="M10.5 9h3"/>
+            </svg>
+            <span>Breakfast</span>
+          </button>
 
-  Print receipt
-  Add to calendar
+          <button
+            type="button"
+            data-nav="messages"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-[13.5px] text-left cursor-pointer"
+          >
+            <!-- Envelope Icon -->
+            <svg class="w-[16px] h-[16px] text-[#6E635C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+            <span>Messages</span>
+          </button>
+        </nav>
+      </div>
 
-  <!-- Booking cards start -->
+      <!-- Bottom Weather Card & Boutique Property Footer -->
+      <div class="mt-8 lg:mt-0 space-y-4">
+        <!-- Weather Widget -->
+        <div class="weather-card rounded-[14px] p-3.5 text-[#3A2B12]">
+          <div class="weather-sun-orb" aria-hidden="true"></div>
+          <div class="relative z-10">
+            <div class="font-mono text-[9.5px] tracking-[0.09em] uppercase text-[#6D5323] font-medium">
+              TODAY IN CASSIS
+            </div>
+            <div class="font-serif text-[32px] leading-[1.1] font-normal text-[#2D210C] mt-1">
+              27°
+            </div>
+            <div class="text-[11px] text-[#5B451D] mt-1 font-medium">
+              Sunny · light breeze
+            </div>
+          </div>
+        </div>
 
-  <!-- Receipt card -->
-  Receipt
-  № MS-2026
-  0421-AH
+        <!-- Colophon / Address Metadata -->
+        <div class="px-1 pt-1 border-t border-[rgba(35,29,26,0.07)] font-mono text-[9px] leading-[1.6] tracking-[0.07em] uppercase text-[#8D8179] space-y-1.5">
+          <div>EST. 1987</div>
+          <div>
+            MAISON SOLEIL · 12 RUE DES<br/>
+            OLIVIERS · CASSIS
+          </div>
+          <div class="text-[#A3978F]">© 2026 MAISON SOLEIL</div>
+        </div>
+      </div>
+    </aside>
 
-  Your stay
+    <!-- ======================================================================
+         MAIN CONTENT STAGE
+         ====================================================================== -->
+    <main class="flex-1 px-5 py-6 sm:px-9 sm:py-8 lg:px-11 lg:py-9 flex flex-col justify-between">
 
-  Check in
-  25 Apr
-  Saturday · 15:00
+      <!-- Top Header Area -->
+      <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div class="font-mono text-[10.5px] tracking-[0.14em] uppercase text-[#8E827A] font-medium">
+            BOOKING &nbsp;·&nbsp; CONFIRMED
+          </div>
+          <h1 class="font-serif text-[34px] sm:text-[40px] leading-[1.12] tracking-[-0.015em] text-[#231D1A] font-normal mt-1.5">
+            Bienvenue, <span class="italic text-[#B84D24]">Lucia.</span>
+          </h1>
+        </div>
 
-  Check out
-  29 Apr
-  Wednesday · 11:00
+        <!-- Header Action Buttons -->
+        <div class="header-actions flex items-center gap-2.5 self-start sm:self-auto">
+          <button
+            id="btn-print-receipt"
+            type="button"
+            class="px-4 py-2 rounded-full bg-white text-[#231D1A] text-[12.5px] font-medium border border-[rgba(35,29,26,0.1)] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:bg-[#F7F3EC] hover:border-[rgba(35,29,26,0.18)] active:scale-[0.98] transition cursor-pointer"
+          >
+            Print receipt
+          </button>
 
-  Room · La Garrigue · 4 nights
-  € 620.00
-  Breakfast · 2 guests
-  € 96.00
-  Tourist tax
-  € 14.40
+          <button
+            id="btn-add-calendar"
+            type="button"
+            class="px-4 py-2 rounded-full bg-[#241E1B] text-[#FBF8F3] text-[12.5px] font-medium shadow-[0_3px_10px_rgba(36,30,27,0.18)] hover:bg-[#382F2B] active:scale-[0.98] transition cursor-pointer"
+          >
+            Add to calendar
+          </button>
+        </div>
+      </header>
 
-  Total paid
-  € 730.40
+      <!-- Dynamic View Container (Defaults to "Your stay" primary view) -->
+      <div id="view-your-stay" class="flex-1 flex flex-col justify-between">
 
-  Paid · Wise · GBP
-  <!-- Barcode image -->
+        <!-- Center Interactive Dual-Card Fan Stage -->
+        <section
+          aria-label="Booking receipt and welcome note from host"
+          class="my-7 sm:my-8 flex flex-col items-center justify-center"
+        >
+          <div
+            id="fan-stage"
+            tabindex="0"
+            role="button"
+            aria-label="Interactive booking receipt and host welcome card. Hover or press Enter to fan cards apart."
+            class="fan-stage relative w-full max-w-[660px] flex flex-col md:flex-row items-center justify-center gap-5 md:gap-0 py-2 focus:outline-none"
+          >
+            <!-- Left Card: White Receipt -->
+            <article class="receipt-card w-full max-w-[325px] sm:w-[325px] rounded-[16px] p-6 sm:p-7 text-[#231D1A]">
+              <!-- Top Receipt Meta -->
+              <div class="flex items-start justify-between">
+                <div>
+                  <div class="font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#9A8E86]">
+                    RECEIPT
+                  </div>
+                  <h2 class="font-serif text-[19px] font-normal text-[#231D1A] mt-0.5">
+                    Your stay
+                  </h2>
+                </div>
+                <div class="font-mono text-[9.5px] leading-[1.45] text-right text-[#8E827A]">
+                  <div>№ MS-2026</div>
+                  <div>0421-AH</div>
+                </div>
+              </div>
 
-  <!-- Note from host card -->
-  Welcome
-  A note from your host, Margaux.
-  We're so glad you're coming. The shutters will be open, the lemonade cold, and the cat - Poivre - pretending not to notice you.
-  Room
-  La Garrigue
+              <!-- Check-in / Check-out Grid -->
+              <div class="grid grid-cols-2 gap-3 my-6 text-center">
+                <div>
+                  <div class="font-mono text-[9px] tracking-[0.11em] uppercase text-[#9A8E86]">
+                    CHECK IN
+                  </div>
+                  <div class="font-serif text-[25px] leading-[1.15] text-[#231D1A] mt-1">
+                    25 Apr
+                  </div>
+                  <div class="text-[10.5px] text-[#8E827A] mt-1">
+                    Saturday · 15:00
+                  </div>
+                </div>
 
-  <!-- Booking cards end -->
+                <div>
+                  <div class="font-mono text-[9px] tracking-[0.11em] uppercase text-[#9A8E86]">
+                    CHECK OUT
+                  </div>
+                  <div class="font-serif text-[25px] leading-[1.15] text-[#231D1A] mt-1">
+                    29 Apr
+                  </div>
+                  <div class="text-[10.5px] text-[#8E827A] mt-1">
+                    Wednesday · 11:00
+                  </div>
+                </div>
+              </div>
 
-  <!-- Guest info row starts -->
+              <!-- Line Items -->
+              <div class="receipt-divider pt-4 space-y-2 text-[12px]">
+                <div class="flex items-center justify-between text-[#4A403A]">
+                  <span>Room · La Garrigue × 4 nights</span>
+                  <span class="font-mono text-[11.5px] text-[#231D1A]">€ 620.00</span>
+                </div>
+                <div class="flex items-center justify-between text-[#4A403A]">
+                  <span>Breakfast × 2 guests</span>
+                  <span class="font-mono text-[11.5px] text-[#231D1A]">€ &nbsp;96.00</span>
+                </div>
+                <div class="flex items-center justify-between text-[#4A403A]">
+                  <span>Tourist tax</span>
+                  <span class="font-mono text-[11.5px] text-[#231D1A]">€ &nbsp;14.40</span>
+                </div>
+              </div>
 
-  <!-- Arrival -->
-  Arrival
-  01
-  Check-in from 15:00
-  Sat, 25 April
-  Ring the brass bell by the blue door. If we're at the market, the key is in the terracotta pot by the olive tree.
+              <!-- Total Paid -->
+              <div class="receipt-divider mt-4 pt-3.5 flex items-baseline justify-between">
+                <span class="font-mono text-[9.5px] tracking-[0.11em] uppercase text-[#7C7068] font-medium">
+                  TOTAL PAID
+                </span>
+                <span class="font-serif text-[23px] font-medium text-[#231D1A] tracking-[-0.01em]">
+                  € 730.40
+                </span>
+              </div>
 
-  <!-- Wifi -->
-  Wifi
-  02
-  Le Soleil · Guest
-  Password below
-  Network
-  Le Soleil · Guest
-  Password
-  soleil-2026
-  Copy
+              <!-- Payment Footer & Vector Barcode -->
+              <div class="mt-4 pt-3 border-t border-[rgba(35,29,26,0.06)] flex items-center justify-between">
+                <span class="font-mono text-[8.5px] tracking-[0.1em] uppercase text-[#9A8E86]">
+                  PAID · WISE · GBP
+                </span>
 
-  <!-- Breakfast -->
-  Breakfast
-  03
-  Served 8 - 10:30
-  On the terrace
-  Fresh figs, Marseille honey, pain au levain, and espresso. Gluten-free option? Leave a note the night before.
+                <!-- Crisp SVG Barcode -->
+                <svg class="h-[22px] w-[76px] text-[#231D1A]" viewBox="0 0 76 22" fill="currentColor" aria-label="Booking barcode MS-2026-0421-AH">
+                  <rect x="0" y="0" width="2" height="22"/>
+                  <rect x="4" y="0" width="1" height="22"/>
+                  <rect x="7" y="0" width="3" height="22"/>
+                  <rect x="12" y="0" width="1" height="22"/>
+                  <rect x="15" y="0" width="2" height="22"/>
+                  <rect x="20" y="0" width="1" height="22"/>
+                  <rect x="23" y="0" width="3" height="22"/>
+                  <rect x="28" y="0" width="1.5" height="22"/>
+                  <rect x="31" y="0" width="1" height="22"/>
+                  <rect x="35" y="0" width="2.5" height="22"/>
+                  <rect x="40" y="0" width="1" height="22"/>
+                  <rect x="43" y="0" width="2" height="22"/>
+                  <rect x="47" y="0" width="1" height="22"/>
+                  <rect x="50" y="0" width="3" height="22"/>
+                  <rect x="55" y="0" width="1.5" height="22"/>
+                  <rect x="59" y="0" width="1" height="22"/>
+                  <rect x="62" y="0" width="2.5" height="22"/>
+                  <rect x="67" y="0" width="1" height="22"/>
+                  <rect x="70" y="0" width="2" height="22"/>
+                  <rect x="74" y="0" width="2" height="22"/>
+                </svg>
+              </div>
+            </article>
 
-  <!-- Guest info row ends -->
+            <!-- Right Card: Terracotta Welcome Note -->
+            <article class="welcome-card w-full max-w-[325px] sm:w-[325px] min-h-[346px] rounded-[16px] p-6 sm:p-7 text-[#FBF6F0] flex flex-col justify-between">
+              <!-- Top Header & Sun Emblem -->
+              <div class="flex items-start justify-between">
+                <span class="font-mono text-[9.5px] tracking-[0.12em] uppercase text-[#F6D3BE]/85">
+                  WELCOME CARD
+                </span>
 
-  <!-- Main content ends -->
+                <!-- Golden Sun Emblem -->
+                <svg class="w-8 h-8 text-[#F7C95C]" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <circle cx="16" cy="16" r="5" fill="#F7C95C"/>
+                  <g stroke="#F7C95C" stroke-width="1.4" stroke-linecap="round">
+                    <line x1="16" y1="3.5" x2="16" y2="7"/>
+                    <line x1="16" y1="25" x2="16" y2="28.5"/>
+                    <line x1="3.5" y1="16" x2="7" y2="16"/>
+                    <line x1="25" y1="16" x2="28.5" y2="16"/>
+                    <line x1="7.2" y1="7.2" x2="9.6" y2="9.6"/>
+                    <line x1="22.4" y1="22.4" x2="24.8" y2="24.8"/>
+                    <line x1="24.8" y1="7.2" x2="22.4" y2="9.6"/>
+                    <line x1="9.6" y1="22.4" x2="7.2" y2="24.8"/>
+                  </g>
+                </svg>
+              </div>
 
-  <footer class="attribution">
-    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
-    Coded by <a href="#">Your Name Here</a>.
-  </footer>
+              <!-- Host Message -->
+              <div class="my-4">
+                <div class="font-serif italic text-[15px] text-[#F9DFCE]/95">
+                  A note from your host,
+                </div>
+                <h2 class="font-serif italic text-[31px] leading-[1.12] font-normal text-white mt-0.5">
+                  Margaux.
+                </h2>
+                <p class="text-[12.5px] leading-[1.6] text-[#FBECE2]/90 mt-4 font-normal">
+                  We're so glad you're coming. The shutters will be open, the lemonade cold, and the cat – Poivre – pretending not to notice you.
+                </p>
+              </div>
+
+              <!-- Room Assignment Footer -->
+              <div class="pt-3">
+                <div class="font-mono text-[9px] tracking-[0.12em] uppercase text-[#F5CBB2]/80">
+                  ROOM
+                </div>
+                <div class="font-serif text-[16px] text-white mt-0.5">
+                  La Garrigue
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Interactive Hint Caption -->
+          <div class="fan-hint mt-4 flex items-center gap-2 font-mono text-[9.5px] tracking-[0.14em] uppercase text-[#9A8E86] select-none">
+            <span class="text-[#C45529] text-[10px]">✦</span>
+            <span id="fan-hint-text">HOVER TO FAN</span>
+            <span class="text-[#C45529] text-[10px]">✦</span>
+          </div>
+        </section>
+
+        <!-- ====================================================================
+             BOTTOM 3-COLUMN PRACTICAL INFO CARDS
+             ==================================================================== -->
+        <section aria-label="Essential arrival, Wi-Fi, and breakfast details" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+
+          <!-- Card 01: Arrival -->
+          <article class="info-card rounded-[16px] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-[9px] bg-[#9E3F1B] text-white flex items-center justify-center shrink-0">
+                    <!-- Key Icon -->
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="8" cy="15" r="4"/>
+                      <path d="M10.85 12.15L19 4"/>
+                      <path d="M18 5l2 2"/>
+                      <path d="M15 8l2 2"/>
+                    </svg>
+                  </span>
+                  <span class="font-mono text-[10.5px] tracking-[0.11em] uppercase text-[#9E3F1B] font-medium">
+                    ARRIVAL
+                  </span>
+                </div>
+                <span class="font-serif text-[18px] text-[#9E3F1B]">01</span>
+              </div>
+
+              <h3 class="font-serif text-[19.5px] leading-[1.25] text-[#231D1A] font-normal">
+                Check-in from 15:00
+              </h3>
+              <p class="text-[11.5px] text-[#9A8E86] mt-0.5">
+                Sat, 25 April
+              </p>
+            </div>
+
+            <p class="text-[12px] leading-[1.58] text-[#5C514B] mt-3.5">
+              Ring the brass bell by the blue door. If we're at the market, the key is in the terracotta pot by the olive tree.
+            </p>
+          </article>
+
+          <!-- Card 02: Wi-Fi -->
+          <article class="info-card rounded-[16px] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-[9px] bg-[#4664B4] text-white flex items-center justify-center shrink-0">
+                    <!-- Wi-Fi Icon -->
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                      <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                      <circle cx="12" cy="20" r="1" fill="currentColor"/>
+                    </svg>
+                  </span>
+                  <span class="font-mono text-[10.5px] tracking-[0.11em] uppercase text-[#4664B4] font-medium">
+                    WIFI
+                  </span>
+                </div>
+                <span class="font-serif text-[18px] text-[#4664B4]">02</span>
+              </div>
+
+              <h3 class="font-serif text-[19.5px] leading-[1.25] text-[#231D1A] font-normal">
+                Le Soleil · Guest
+              </h3>
+              <p class="text-[11.5px] text-[#9A8E86] mt-0.5">
+                Password below
+              </p>
+            </div>
+
+            <!-- Network & Password Rows -->
+            <div class="mt-3.5 space-y-2">
+              <div class="flex items-center justify-between px-3 py-2 rounded-[8px] bg-[#F7F4EE]">
+                <span class="font-mono text-[9.5px] tracking-[0.08em] uppercase text-[#8E827A]">
+                  NETWORK
+                </span>
+                <span class="text-[11.5px] font-medium text-[#231D1A]">
+                  Le Soleil · Guest
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between px-3 py-1.5 rounded-[8px] bg-[#F7F4EE]">
+                <span class="font-mono text-[9.5px] tracking-[0.08em] uppercase text-[#8E827A]">
+                  PASSWORD
+                </span>
+                <div class="flex items-center gap-2">
+                  <code id="wifi-password-value" class="font-mono text-[11.5px] font-medium text-[#231D1A]">soleil-2026</code>
+                  <button
+                    id="btn-copy-wifi"
+                    type="button"
+                    aria-label="Copy Wi-Fi password soleil-2026"
+                    class="px-2 py-0.5 rounded-[5px] bg-white border border-[rgba(35,29,26,0.12)] font-mono text-[9px] tracking-[0.06em] uppercase text-[#5C514B] hover:text-[#231D1A] hover:border-[rgba(35,29,26,0.28)] active:scale-95 transition cursor-pointer"
+                  >
+                    COPY
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 03: Breakfast -->
+          <article class="info-card rounded-[16px] p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-[9px] bg-[#A93E6A] text-white flex items-center justify-center shrink-0">
+                    <!-- Breakfast Cloche Icon -->
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 17h18"/>
+                      <path d="M5 17a7 7 0 0 1 14 0"/>
+                      <path d="M12 7v3"/>
+                      <path d="M10 7h4"/>
+                    </svg>
+                  </span>
+                  <span class="font-mono text-[10.5px] tracking-[0.11em] uppercase text-[#A93E6A] font-medium">
+                    BREAKFAST
+                  </span>
+                </div>
+                <span class="font-serif text-[18px] text-[#A93E6A]">03</span>
+              </div>
+
+              <h3 class="font-serif text-[19.5px] leading-[1.25] text-[#231D1A] font-normal">
+                Served 8 – 10:30
+              </h3>
+              <p class="text-[11.5px] text-[#9A8E86] mt-0.5">
+                On the terrace
+              </p>
+            </div>
+
+            <p class="text-[12px] leading-[1.58] text-[#5C514B] mt-3.5">
+              Fresh figs, Marseille honey, pain au levain, and espresso. Gluten-free option? Leave a note the night before.
+            </p>
+          </article>
+
+        </section>
+      </div>
+
+      <!-- Secondary Tab Drawer View (Rendered dynamically when clicking sidebar items other than "Your stay") -->
+      <div id="view-secondary" class="hidden flex-1 flex flex-col justify-between mt-7">
+        <div id="secondary-content" class="bg-white rounded-[18px] border border-[rgba(35,29,26,0.08)] p-6 sm:p-8 shadow-sm">
+          <!-- Populated cleanly via JS -->
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button
+            id="btn-back-to-stay"
+            type="button"
+            class="px-4 py-2 rounded-full bg-[#241E1B] text-[#FBF8F3] text-[12.5px] font-medium hover:bg-[#382F2B] transition cursor-pointer"
+          >
+            ← Back to Your stay
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Accessible Non-Blocking Toast Notification Container -->
+  <div
+    id="toast-container"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
+  ></div>
+
+  <script>
+    /**
+     * Maison Soleil — Booking Confirmation Dashboard Controller
+     * Handles interactive card fanning, clipboard copy, .ics calendar export,
+     * print trigger, and sidebar concierge view switching.
+     */
+    (function () {
+      'use strict';
+
+      // DOM References
+      const fanStage = document.getElementById('fan-stage');
+      const fanHintText = document.getElementById('fan-hint-text');
+      const btnCopyWifi = document.getElementById('btn-copy-wifi');
+      const wifiPasswordEl = document.getElementById('wifi-password-value');
+      const btnPrint = document.getElementById('btn-print-receipt');
+      const btnCalendar = document.getElementById('btn-add-calendar');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const sidebar = document.getElementById('sidebar');
+      const navButtons = document.querySelectorAll('[data-nav]');
+      const viewYourStay = document.getElementById('view-your-stay');
+      const viewSecondary = document.getElementById('view-secondary');
+      const secondaryContent = document.getElementById('secondary-content');
+      const btnBackToStay = document.getElementById('btn-back-to-stay');
+      const toastContainer = document.getElementById('toast-container');
+
+      /**
+       * Displays a sleek, non-blocking toast message matching the warm palette.
+       * @param {string} message
+       */
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className =
+          'pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#231D1A] text-[#FBF8F3] text-[12.5px] font-medium shadow-lg border border-white/10 transform translate-y-2 opacity-0 transition-all duration-300';
+        toast.innerHTML = `<span class="text-[#F4C44E]">✦</span><span>${message}</span>`;
+
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      /**
+       * Interactive Card Fan Toggle (supports mobile tap & keyboard Enter/Space)
+       */
+      if (fanStage) {
+        const toggleFan = () => {
+          const isFanned = fanStage.classList.toggle('is-fanned');
+          if (fanHintText) {
+            fanHintText.textContent = isFanned ? 'CARDS FANNED' : 'HOVER TO FAN';
+          }
+        };
+
+        fanStage.addEventListener('click', toggleFan);
+        fanStage.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleFan();
+          }
+        });
+      }
+
+      /**
+       * Copy Wi-Fi Password with iframe-safe fallback
+       */
+      if (btnCopyWifi && wifiPasswordEl) {
+        btnCopyWifi.addEventListener('click', () => {
+          const password = wifiPasswordEl.textContent.trim();
+
+          try {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = password;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'absolute';
+            tempInput.style.left = '-9999px';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const originalLabel = btnCopyWifi.textContent;
+            btnCopyWifi.textContent = 'COPIED';
+            btnCopyWifi.classList.add('bg-[#4664B4]', 'text-white', 'border-[#4664B4]');
+            showToast(`Wi-Fi password "${password}" copied`);
+
+            setTimeout(() => {
+              btnCopyWifi.textContent = originalLabel;
+              btnCopyWifi.classList.remove('bg-[#4664B4]', 'text-white', 'border-[#4664B4]');
+            }, 2000);
+          } catch (err) {
+            showToast('Password: ' + password);
+          }
+        });
+      }
+
+      /**
+       * Print Receipt Action
+       */
+      if (btnPrint) {
+        btnPrint.addEventListener('click', () => {
+          showToast('Preparing receipt № MS-2026-0421-AH for print...');
+          setTimeout(() => {
+            window.print();
+          }, 350);
+        });
+      }
+
+      /**
+       * Add to Calendar (.ics file download for April 25–29, 2026)
+       */
+      if (btnCalendar) {
+        btnCalendar.addEventListener('click', () => {
+          const icsLines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Maison Soleil//Booking Confirmation//EN',
+            'BEGIN:VEVENT',
+            'UID:MS-2026-0421-AH@maisonsoleil.fr',
+            'DTSTAMP:20260401T100000Z',
+            'DTSTART:20260425T150000',
+            'DTEND:20260429T110000',
+            'SUMMARY:Stay at Maison Soleil — Room La Garrigue',
+            'LOCATION:Maison Soleil, 12 Rue des Oliviers, 13260 Cassis, France',
+            'DESCRIPTION:Booking Ref: MS-2026-0421-AH. Check-in from 15:00. Host: Margaux.',
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ].join('\r\n');
+
+          const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'Maison-Soleil-Cassis-Stay.ics';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          showToast('Calendar invite (.ics) downloaded');
+        });
+      }
+
+      /**
+       * Mobile Navigation Drawer Toggle
+       */
+      if (mobileMenuBtn && sidebar) {
+        mobileMenuBtn.addEventListener('click', () => {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden', !isHidden);
+          sidebar.classList.toggle('flex', isHidden);
+          mobileMenuBtn.setAttribute('aria-expanded', String(isHidden));
+        });
+      }
+
+      /**
+       * Concierge Views for Secondary Sidebar Tabs
+       */
+      const conciergeViews = {
+        'the-house': {
+          kicker: 'HOUSE GUIDE · ROOM LA GARRIGUE',
+          title: 'The House & Garden',
+          subtitle: 'Set behind limestone walls on Rue des Oliviers, Maison Soleil has welcomed guests since 1987.',
+          items: [
+            {
+              label: 'POOL & TERRACE',
+              heading: 'Saltwater Plunge Pool',
+              body: 'Open daily from 08:00 to 21:00. Linen pool towels are folded in the wicker basket beside your wardrobe.'
+            },
+            {
+              label: 'HONESTY BAR',
+              heading: 'The Courtyard Pantry',
+              body: 'Help yourself to chilled Cassis white wine, sparkling water, and roasted almonds. Simply jot your room name in the ledger.'
+            },
+            {
+              label: 'QUIET HOURS',
+              heading: 'Evening Serenity',
+              body: 'After 22:30 we keep voices low so everyone can hear the cicadas and the sea breeze.'
+            }
+          ]
+        },
+        'around-town': {
+          kicker: 'LOCAL RECOMMENDATIONS · CASSIS',
+          title: 'Around Town',
+          subtitle: 'Margaux’s favorite walks, coves, and evening tables within fifteen minutes of the blue door.',
+          items: [
+            {
+              label: 'MORNING WALK · 18 MIN',
+              heading: 'Calanque de Port-Miou',
+              body: 'Follow the coastal path past the harbour before 09:30 for calm turquoise water and pine-shaded limestone cliffs.'
+            },
+            {
+              label: 'MARKET DAYS · WED & FRI',
+              heading: 'Place Baragnon Market',
+              body: 'Pick up ripe Cavaillon melons, goat cheese wrapped in chestnut leaves, and warm fougasse.'
+            },
+            {
+              label: 'DINNER · HARBOURSIDE',
+              heading: 'La Vieille Auberge',
+              body: 'Ask for a corner table at sunset and order the grilled sea bream with fennel.'
+            }
+          ]
+        },
+        'breakfast': {
+          kicker: 'MORNING TABLE · 08:00 – 10:30',
+          title: 'Breakfast on the Terrace',
+          subtitle: 'Included for 2 guests throughout your stay (25 – 29 April).',
+          items: [
+            {
+              label: 'BAKERY & FRUIT',
+              heading: 'Warm Viennoiserie & Figs',
+              body: 'Croissants, pain au levain from Boulangerie Saint-Louis, whipped Normandy butter, and Provence lavender honey.'
+            },
+            {
+              label: 'SAVOURY',
+              heading: 'Farm Eggs & Tomme de Provence',
+              body: 'Soft-boiled organic eggs, heirloom tomatoes with olive oil, and aged sheep’s milk cheese.'
+            },
+            {
+              label: 'DIETARY NOTES',
+              heading: 'Custom Requests',
+              body: 'Need gluten-free sourdough or oat milk? Let Margaux know by 19:00 the evening before.'
+            }
+          ]
+        },
+        'messages': {
+          kicker: 'DIRECT CONCIERGE · MARGAUX',
+          title: 'Messages',
+          subtitle: 'Direct line to the house desk — average reply under 15 minutes.',
+          items: [
+            {
+              label: 'HOST · MARGAUX · 10:14',
+              heading: 'Welcome to Maison Soleil, Lucia!',
+              body: '“Your room La Garrigue is being aired out this morning. Let me know what time your train arrives in Cassis if you’d like us to arrange a taxi.”'
+            },
+            {
+              label: 'HOUSE DESK',
+              heading: 'Direct WhatsApp & Telephone',
+              body: '+33 (0)4 42 01 87 12 · Available 07:30 – 22:00 daily.'
+            }
+          ]
+        }
+      };
+
+      function switchView(targetKey) {
+        navButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.nav === targetKey);
+        });
+
+        // Collapse mobile drawer after selection
+        if (window.innerWidth < 1024 && sidebar) {
+          sidebar.classList.add('hidden');
+          sidebar.classList.remove('flex');
+          mobileMenuBtn?.setAttribute('aria-expanded', 'false');
+        }
+
+        if (targetKey === 'your-stay') {
+          viewSecondary.classList.add('hidden');
+          viewYourStay.classList.remove('hidden');
+          return;
+        }
+
+        const data = conciergeViews[targetKey];
+        if (!data) return;
+
+        secondaryContent.innerHTML = `
+          <div class="font-mono text-[10px] tracking-[0.12em] uppercase text-[#B84D24] font-medium">${data.kicker}</div>
+          <h2 class="font-serif text-[28px] text-[#231D1A] font-normal mt-1">${data.title}</h2>
+          <p class="text-[13.5px] text-[#5C514B] mt-1.5 max-w-2xl">${data.subtitle}</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+            ${data.items
+              .map(
+                (item) => `
+              <div class="p-4 rounded-[12px] bg-[#FBF8F3] border border-[rgba(35,29,26,0.07)]">
+                <div class="font-mono text-[9.5px] tracking-[0.1em] uppercase text-[#8E827A]">${item.label}</div>
+                <h3 class="font-serif text-[17px] text-[#231D1A] mt-1">${item.heading}</h3>
+                <p class="text-[12px] leading-[1.58] text-[#5C514B] mt-2">${item.body}</p>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+
+        viewYourStay.classList.add('hidden');
+        viewSecondary.classList.remove('hidden');
+      }
+
+      navButtons.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          switchView(btn.dataset.nav);
+        });
+      });
+
+      if (btnBackToStay) {
+        btnBackToStay.addEventListener('click', () => switchView('your-stay'));
+      }
+    })();
+  </script>
 </body>
 </html>
